@@ -1,0 +1,24 @@
+name: Workstation acceptance
+on:
+  push:
+    branches: [verify/actions-20261212]
+    paths: [.github/workflows/workstation-acceptance.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check secret availability and write marker
+        env:
+          WORKSTATION_DUMMY: ${{ secrets.WORKSTATION_ACCEPTANCE_DUMMY }}
+        run: |
+          test -n "$WORKSTATION_DUMMY"
+          printf 'workstation-acceptance-20261212\n%s\n' "$GITHUB_SHA" > marker.txt
+      - name: Upload marker
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workstation-marker
+          path: marker.txt
+          retention-days: 1
